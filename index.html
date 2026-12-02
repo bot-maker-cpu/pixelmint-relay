@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='referrer' content='no-referrer'>
+<title>Relay spike</title>
+</head>
+<body>
+<form id='go' method='post' hidden>
+<input type='hidden' name='device' id='device'>
+<input type='hidden' name='code' id='code'>
+<input type='hidden' name='state' id='state'>
+</form>
+<p id='message'>Redirecting</p>
+<script>
+const params = new URLSearchParams(location.search);
+const host = params.get('h') || '';
+const valid = /^[a-z0-9-]+\.trycloudflare\.com$/.test(host);
+
+function deviceToken() {
+  try {
+    let token = localStorage.getItem('device');
+    if (!token) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      token = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('device', token);
+    }
+    return token;
+  } catch {
+    return '';
+  }
+}
+
+if (!valid) {
+  document.getElementById('message').textContent = 'Invalid address';
+} else {
+  const form = document.getElementById('go');
+  form.action = 'https://' + host + '/cb';
+  document.getElementById('device').value = deviceToken();
+  document.getElementById('code').value = params.get('code') || '';
+  document.getElementById('state').value = params.get('state') || '';
+  form.submit();
+}
+</script>
+</body>
+</html>
+
